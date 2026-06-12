@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Testimonials - Share Your Experience</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="container header__inner">
+      <div class="header__logo">
+        <span class="header__logo-icon">⭐</span>
+        <span class="header__logo-text">ReviewHub</span>
+      </div>
+      <nav class="header__nav" id="headerNav">
+        <a href="#carousel" class="nav__link">Testimonials</a>
+        <a href="#reviews" class="nav__link">Your Reviews</a>
+        <a href="#organizers" class="nav__link">Team</a>
+        <a href="/admin" class="nav__link nav__link--admin">Admin</a>
+      </nav>
+      <div class="header__actions">
+        <button class="btn btn--primary" id="openFormBtn">
+          <i class="fas fa-pen"></i> Write a Review
+        </button>
+        <button class="header__menu-btn" id="menuBtn" aria-label="Menu">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero__content">
+        <h1 class="hero__title">What Our <span class="highlight">Customers</span> Say</h1>
+        <p class="hero__subtitle">Real feedback from real people who love our service. Share your experience and help others make informed decisions.</p>
+        <div class="hero__actions">
+          <button class="btn btn--primary btn--large" id="heroFormBtn">
+            <i class="fas fa-star"></i> Write a Review
+          </button>
+          <a href="#carousel" class="btn btn--outline btn--large">
+            <i class="fas fa-arrow-down"></i> View Testimonials
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== STATS BANNER ===== -->
+  <section class="stats-banner" id="statsBanner">
+    <div class="container">
+      <div class="stats-banner__grid">
+        <div class="stats-banner__item">
+          <span class="stats-banner__number" id="totalReviewsStat">0</span>
+          <span class="stats-banner__label">Total Reviews</span>
+        </div>
+        <div class="stats-banner__item">
+          <span class="stats-banner__number" id="avgRatingStat">0.0</span>
+          <span class="stats-banner__label">Average Rating</span>
+        </div>
+        <div class="stats-banner__item">
+          <span class="stats-banner__number" id="fiveStarStat">0</span>
+          <span class="stats-banner__label">5-Star Reviews</span>
+        </div>
+        <div class="stats-banner__item">
+          <span class="stats-banner__number" id="featuredStat">0</span>
+          <span class="stats-banner__label">Featured</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CAROUSEL / TESTIMONIALS SECTION ===== -->
+  <section class="carousel-section" id="carousel" aria-label="Customer testimonials carousel">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title">Featured <span class="highlight">Testimonials</span></h2>
+        <p class="section__subtitle">Discover what makes our customers happy</p>
+      </div>
+
+      <!-- View toggle buttons -->
+      <div class="view-toggle">
+        <button class="view-toggle__btn active" data-view="carousel" id="carouselViewBtn">
+          <i class="fas fa-layer-group"></i> Carousel
+        </button>
+        <button class="view-toggle__btn" data-view="grid" id="gridViewBtn">
+          <i class="fas fa-th-large"></i> Grid
+        </button>
+      </div>
+
+      <!-- Carousel View -->
+      <div class="carousel__wrapper" id="carouselWrapper">
+        <button class="carousel__btn carousel__btn--prev" id="prevBtn" aria-label="Previous testimonial">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+
+        <div class="carousel__viewport" id="carouselViewport">
+          <div class="carousel__track" id="carouselTrack"></div>
+        </div>
+
+        <button class="carousel__btn carousel__btn--next" id="nextBtn" aria-label="Next testimonial">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+
+        <div class="carousel__pagination" id="paginationDots"></div>
+      </div>
+
+      <!-- Grid View (hidden by default) -->
+      <div class="testimonials-grid hidden" id="testimonialsGrid">
+        <!-- Grid cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HOW IT WORKS / WORKFLOW EXPLANATION ===== -->
+  <section class="workflow-guide">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title">How <span class="highlight">It Works</span></h2>
+        <p class="section__subtitle">From your submission to appearing on our site</p>
+      </div>
+
+      <div class="workflow-guide__steps">
+        <div class="workflow-guide__step">
+          <div class="workflow-guide__icon"><span>1</span></div>
+          <h3>You Submit a Review</h3>
+          <p>Fill out the review form with your name, rating, and feedback. It's saved securely in our database.</p>
+        </div>
+        <div class="workflow-guide__arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="workflow-guide__step">
+          <div class="workflow-guide__icon" style="background:#f59e0b;"><span style="color:white;">⏳</span></div>
+          <h3>Pending Review</h3>
+          <p>Your review is marked as <strong>"Pending"</strong> and is not yet visible publicly. Our team reviews all submissions to ensure quality.</p>
+        </div>
+        <div class="workflow-guide__arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="workflow-guide__step">
+          <div class="workflow-guide__icon" style="background:#22c55e;"><span style="color:white;">✓</span></div>
+          <h3>Admin Approves</h3>
+          <p>An <strong>administrator</strong> (website manager) reviews your submission. They can <strong>Approve</strong> or <strong>Reject</strong> it from the Admin Panel.</p>
+        </div>
+        <div class="workflow-guide__arrow"><i class="fas fa-arrow-right"></i></div>
+        <div class="workflow-guide__step">
+          <div class="workflow-guide__icon" style="background:var(--color-primary);"><span style="color:white;">★</span></div>
+          <h3>Published on Carousel</h3>
+          <p>Once <strong>Approved</strong>, your review appears in the carousel and grid for all visitors to see!</p>
+        </div>
+      </div>
+
+      <div class="workflow-guide__admin-cta">
+        <div class="workflow-guide__admin-card">
+          <i class="fas fa-user-shield"></i>
+          <div>
+            <h4>Who approves reviews?</h4>
+            <p>The <strong>website administrator/manager</strong> uses the <strong>Admin Panel</strong> to review, approve, reject, or feature testimonials. Only approved reviews are shown publicly on the carousel.</p>
+          </div>
+          <a href="/admin" class="btn btn--primary">
+            <i class="fas fa-shield-alt"></i> Go to Admin Panel
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== YOUR REVIEWS SECTION ===== -->
+  <section class="your-reviews-section" id="reviews">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title">Your <span class="highlight">Reviews</span></h2>
+        <p class="section__subtitle">Reviews you've submitted appear here after approval by an admin</p>
+      </div>
+
+      <div class="your-reviews__content" id="yourReviewsContent">
+        <div class="your-reviews__empty" id="yourReviewsEmpty">
+          <div class="empty-icon">
+            <i class="fas fa-pen-fancy"></i>
+          </div>
+          <h3>No Reviews Yet</h3>
+          <p>You haven't submitted any reviews. Share your experience with us!</p>
+          <button class="btn btn--primary" id="emptyReviewBtn">
+            <i class="fas fa-plus"></i> Submit Your First Review
+          </button>
+        </div>
+        <div class="your-reviews__list hidden" id="yourReviewsList">
+          <!-- Reviews injected by JS -->
+        </div>
+      </div>
+
+      <!-- Pending notification -->
+      <div class="pending-notification hidden" id="pendingNotification">
+        <i class="fas fa-clock"></i>
+        <div>
+          <strong>Review Submitted!</strong>
+          <p>Your review is pending approval. You'll see it here once reviewed by our team.</p>
+        </div>
+        <button class="btn btn--sm btn--outline" id="dismissPending">Got it</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== RECENT REVIEWS (ALL APPROVED) ===== -->
+  <section class="recent-section">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title">All <span class="highlight">Reviews</span></h2>
+        <p class="section__subtitle">Browse all approved testimonials from our community</p>
+      </div>
+
+      <div class="recent-filters">
+        <div class="recent-filters__group">
+          <label><i class="fas fa-filter"></i> Sort by:</label>
+          <select id="recentSort">
+            <option value="newest">Newest First</option>
+            <option value="highest_rated">Highest Rated</option>
+            <option value="featured">Featured First</option>
+          </select>
+        </div>
+        <div class="recent-filters__search">
+          <i class="fas fa-search"></i>
+          <input type="text" id="recentSearch" placeholder="Search reviews..." />
+        </div>
+      </div>
+
+      <div class="recent-grid" id="recentGrid">
+        <!-- Cards injected by JS -->
+      </div>
+      <div class="recent-loading hidden" id="recentLoading">
+        <div class="spinner-lg"></div>
+        <p>Loading reviews...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ORGANIZERS / TEAM SECTION ===== -->
+  <section class="organizers-section" id="organizers">
+    <div class="container">
+      <div class="section__header">
+        <h2 class="section__title">Meet Our <span class="highlight">Team</span></h2>
+        <p class="section__subtitle">The people behind the service you love</p>
+      </div>
+
+      <div class="organizers__grid" id="organizersGrid">
+        <!-- Organizer cards -->
+        <div class="organizer-card">
+          <div class="organizer-card__avatar">
+            <span class="organizer-card__initials">SJ</span>
+          </div>
+          <h3 class="organizer-card__name">Sarah Johnson</h3>
+          <span class="organizer-card__role">CEO & Founder</span>
+          <div class="organizer-card__social">
+            <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+          </div>
+          <p class="organizer-card__bio">Passionate about delivering exceptional experiences to every customer.</p>
+        </div>
+
+        <div class="organizer-card">
+          <div class="organizer-card__avatar" style="background: #e8f5e9; color: #2e7d32;">
+            <span class="organizer-card__initials">MC</span>
+          </div>
+          <h3 class="organizer-card__name">Michael Chen</h3>
+          <span class="organizer-card__role">Product Manager</span>
+          <div class="organizer-card__social">
+            <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+          </div>
+          <p class="organizer-card__bio">Ensuring our products meet the highest standards of quality and usability.</p>
+        </div>
+
+        <div class="organizer-card">
+          <div class="organizer-card__avatar" style="background: #fce4ec; color: #c62828;">
+            <span class="organizer-card__initials">ER</span>
+          </div>
+          <h3 class="organizer-card__name">Emily Rodriguez</h3>
+          <span class="organizer-card__role">Lead Designer</span>
+          <div class="organizer-card__social">
+            <a href="#" class="social-link"><i class="fab fa-dribbble"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-behance"></i></a>
+          </div>
+          <p class="organizer-card__bio">Creating beautiful and intuitive designs that delight our users.</p>
+        </div>
+
+        <div class="organizer-card">
+          <div class="organizer-card__avatar" style="background: #e3f2fd; color: #1565c0;">
+            <span class="organizer-card__initials">RT</span>
+          </div>
+          <h3 class="organizer-card__name">Robert Taylor</h3>
+          <span class="organizer-card__role">CTO</span>
+          <div class="organizer-card__social">
+            <a href="#" class="social-link"><i class="fab fa-github"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+          </div>
+          <p class="organizer-card__bio">Driving technical innovation and building reliable infrastructure.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA SECTION ===== -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta__content">
+        <h2 class="cta__title">Share Your Experience</h2>
+        <p class="cta__text">Your feedback helps us improve and helps others make informed decisions.</p>
+        <button class="btn btn--white btn--large" id="ctaBtn">
+          <i class="fas fa-star"></i> Write a Review Now
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REVIEW FORM MODAL ===== -->
+  <div class="modal-overlay" id="formOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+      <button class="modal__close" id="closeFormBtn" aria-label="Close form">&times;</button>
+      <div class="modal__icon"><i class="fas fa-pen-fancy"></i></div>
+      <h2 class="modal__title" id="formTitle">Submit Your Review</h2>
+      <p class="modal__desc">We value your feedback! Please share your experience with us.</p>
+
+      <form id="reviewForm" novalidate>
+        <div class="form__row">
+          <div class="form__group">
+            <label for="customer_name" class="form__label">Name <span class="required">*</span></label>
+            <input type="text" id="customer_name" name="customer_name" class="form__input" placeholder="John Doe" required minlength="2" maxlength="100" />
+            <span class="form__error" id="nameError"></span>
+          </div>
+          <div class="form__group">
+            <label for="email" class="form__label">Email <span class="form__hint">(optional)</span></label>
+            <input type="email" id="email" name="email" class="form__input" placeholder="john@example.com" />
+          </div>
+        </div>
+
+        <div class="form__row">
+          <div class="form__group">
+            <label for="customer_role" class="form__label">Role / Company <span class="form__hint">(optional)</span></label>
+            <input type="text" id="customer_role" name="customer_role" class="form__input" placeholder="CEO at Company Inc." maxlength="200" />
+          </div>
+          <div class="form__group">
+            <label class="form__label">Rating <span class="required">*</span></label>
+            <div class="star-rating-input" id="starRatingInput">
+              <span class="star" data-value="1">&#9734;</span>
+              <span class="star" data-value="2">&#9734;</span>
+              <span class="star" data-value="3">&#9734;</span>
+              <span class="star" data-value="4">&#9734;</span>
+              <span class="star" data-value="5">&#9734;</span>
+            </div>
+            <input type="hidden" id="rating" name="rating" value="0" />
+            <span class="form__error" id="ratingError"></span>
+          </div>
+        </div>
+
+        <div class="form__group">
+          <label for="review_text" class="form__label">Review <span class="required">*</span></label>
+          <textarea id="review_text" name="review_text" class="form__input form__textarea" placeholder="Tell us about your experience..." required minlength="10" maxlength="2000" rows="4"></textarea>
+          <span class="form__char-count" id="charCount">0 / 2000</span>
+          <span class="form__error" id="reviewError"></span>
+        </div>
+
+        <div class="form__group">
+          <label for="profile_image" class="form__label">Profile Image <span class="form__hint">(optional, max 5MB)</span></label>
+          <div class="file-upload-wrapper">
+            <input type="file" id="profile_image" name="profile_image" accept="image/jpeg,image/png,image/gif,image/webp,image/svg+xml" />
+            <label for="profile_image" class="file-upload-label">
+              <i class="fas fa-cloud-upload-alt file-upload-icon"></i>
+              <span id="fileUploadText">Choose an image or drag here</span>
+            </label>
+          </div>
+          <span class="form__error" id="imageError"></span>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full" id="submitBtn">
+          <span id="submitBtnText"><i class="fas fa-paper-plane"></i> Submit Review</span>
+          <span class="spinner hidden" id="submitSpinner"></span>
+        </button>
+
+        <div class="form__success hidden" id="formSuccess">
+          <i class="fas fa-check-circle"></i>
+          <span>Your review has been submitted and is pending approval. Thank you!</span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== DETAIL MODAL ===== -->
+  <div class="detail-modal-overlay" id="detailModalOverlay">
+    <div class="detail-modal">
+      <div class="detail-modal-header">
+        <h2>Review Details</h2>
+        <button class="detail-modal-close" id="detailModalClose">&times;</button>
+      </div>
+      <div class="detail-modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div class="footer__col">
+          <div class="footer__logo">⭐ ReviewHub</div>
+          <p class="footer__desc">Building trust through authentic customer reviews and feedback.</p>
+          <div class="footer__social">
+            <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+          </div>
+        </div>
+        <div class="footer__col">
+          <h4>Quick Links</h4>
+          <a href="#carousel">Testimonials</a>
+          <a href="#reviews">Your Reviews</a>
+          <a href="#organizers">Our Team</a>
+          <a href="/admin">Admin Panel</a>
+        </div>
+        <div class="footer__col">
+          <h4>Support</h4>
+          <a href="#">Help Center</a>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Contact Us</a>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; 2026 ReviewHub. All rights reserved. Made with <i class="fas fa-heart" style="color:#ef4444;"></i></p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

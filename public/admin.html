@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Testimonial Management</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ===== BASE ===== */
+    .admin-section { padding: 40px 0; }
+    .admin-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .admin-header h2 { font-size: 1.6rem; }
+
+    /* ===== STATUS WORKFLOW ===== */
+    .workflow-section { background: var(--color-white); border-radius: var(--radius); padding: 24px; margin-bottom: 32px; border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); }
+    .workflow-section h3 { font-size: 1.1rem; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .workflow-steps { display: flex; align-items: center; justify-content: center; gap: 0; flex-wrap: wrap; }
+    .workflow-step { display: flex; align-items: center; gap: 8px; }
+    .workflow-step .step-badge { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; color: white; flex-shrink: 0; }
+    .workflow-step .step-badge.pending { background: #f59e0b; }
+    .workflow-step .step-badge.approved { background: #22c55e; }
+    .workflow-step .step-badge.rejected { background: #ef4444; }
+    .workflow-step .step-label { font-size: 0.85rem; font-weight: 500; }
+    .workflow-step .step-desc { font-size: 0.78rem; color: var(--color-text-muted); }
+    .workflow-arrow { font-size: 1.2rem; color: var(--color-star-empty); margin: 0 8px; }
+
+    /* ===== STATS ===== */
+    .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 32px; }
+    .admin-stat-card { background: var(--color-white); border-radius: var(--radius); padding: 20px; text-align: center; box-shadow: var(--shadow-sm); border: 1px solid var(--color-border); cursor: pointer; transition: all var(--transition); }
+    .admin-stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .admin-stat-card .number { font-size: 2rem; font-weight: 700; color: var(--color-primary); display: block; }
+    .admin-stat-card .label { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 4px; display: block; }
+    .admin-stat-card .sub { font-size: 0.75rem; color: var(--color-star-empty); margin-top: 2px; }
+    .admin-stat-card.pending .number { color: #f59e0b; }
+    .admin-stat-card.approved .number { color: #22c55e; }
+    .admin-stat-card.rejected .number { color: #ef4444; }
+    .admin-stat-card.active { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary-light); }
+
+    /* ===== FILTERS ===== */
+    .admin-filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
+    .admin-filters select, .admin-filters input { padding: 8px 12px; border: 1.5px solid var(--color-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 0.9rem; background: var(--color-white); }
+    .admin-filters select:focus, .admin-filters input:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light); }
+    .filter-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+    .filter-badge.active { background: var(--color-primary-light); color: var(--color-primary-dark); }
+
+    /* ===== TABLE ===== */
+    .admin-table { width: 100%; border-collapse: collapse; background: var(--color-white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .admin-table th { background: var(--color-bg); padding: 12px 16px; text-align: left; font-weight: 600; font-size: 0.82rem; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--color-border); }
+    .admin-table td { padding: 12px 16px; border-bottom: 1px solid var(--color-border); font-size: 0.9rem; vertical-align: middle; }
+    .admin-table tr:hover td { background: #f8fafc; }
+    .admin-table .review-text-cell { max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .admin-table .review-text-cell:hover { color: var(--color-primary); }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+    .status-badge.Pending { background: #fef3c7; color: #92400e; }
+    .status-badge.Approved { background: #dcfce7; color: #166534; }
+    .status-badge.Rejected { background: #fce4ec; color: #b71c1c; }
+    .admin-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn--success { background: #22c55e; color: white; }
+    .btn--success:hover { background: #16a34a; }
+    .btn--danger { background: #ef4444; color: white; }
+    .btn--danger:hover { background: #dc2626; }
+    .btn--warning { background: #f59e0b; color: white; }
+    .btn--warning:hover { background: #d97706; }
+    .btn--info { background: var(--color-primary); color: white; }
+    .btn--info:hover { background: var(--color-primary-dark); }
+    .btn--outline { background: transparent; border: 1.5px solid var(--color-border); color: var(--color-text); }
+    .btn--outline:hover { border-color: var(--color-primary); color: var(--color-primary); }
+    .admin-pagination { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 24px; }
+    .admin-pagination span { font-size: 0.9rem; color: var(--color-text-muted); }
+    .empty-admin { text-align: center; padding: 60px 20px; color: var(--color-text-muted); }
+    .empty-admin .icon { font-size: 3rem; display: block; margin-bottom: 12px; }
+    .star-rating-admin { color: var(--color-star); letter-spacing: 1px; white-space: nowrap; }
+
+    /* ===== TOAST ===== */
+    .toast { position: fixed; bottom: 24px; right: 24px; background: #166534; color: white; padding: 14px 24px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 500; box-shadow: var(--shadow-lg); transform: translateY(100px); opacity: 0; transition: all 0.3s; z-index: 2000; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { background: #dc2626; }
+
+    /* ===== DETAIL MODAL ===== */
+    .detail-modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 1500; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: all var(--transition); backdrop-filter: blur(4px); padding: 20px; }
+    .detail-modal-overlay.open { opacity: 1; visibility: visible; }
+    .detail-modal { background: var(--color-white); border-radius: var(--radius); width: 100%; max-width: 750px; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow-lg); transform: translateY(20px); transition: transform var(--transition); }
+    .detail-modal-overlay.open .detail-modal { transform: translateY(0); }
+    .detail-modal-header { padding: 24px 28px 16px; border-bottom: 1px solid var(--color-border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--color-white); z-index: 1; border-radius: var(--radius) var(--radius) 0 0; }
+    .detail-modal-header h2 { font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+    .detail-modal-close { width: 32px; height: 32px; border-radius: 50%; border: none; background: transparent; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--color-text-muted); transition: all var(--transition); }
+    .detail-modal-close:hover { background: var(--color-bg); color: var(--color-text); }
+    .detail-modal-body { padding: 24px 28px 28px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width:650px) { .detail-grid { grid-template-columns: 1fr; } }
+    .detail-section { }
+    .detail-section h3 { font-size: 0.9rem; font-weight: 600; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid var(--color-border); }
+    .detail-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-start; }
+    .detail-row .label { font-size: 0.82rem; color: var(--color-text-muted); min-width: 80px; flex-shrink: 0; }
+    .detail-row .value { font-size: 0.9rem; color: var(--color-text); font-weight: 500; word-break: break-word; }
+    .detail-row .value.email { font-size: 0.82rem; color: var(--color-primary); }
+    .detail-avatar { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-primary-light); }
+    .detail-avatar-placeholder { width: 64px; height: 64px; border-radius: 50%; background: var(--color-primary-light); color: var(--color-primary); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.4rem; }
+    .detail-review-box { background: var(--color-bg); border-radius: var(--radius-sm); padding: 16px; margin-top: 8px; font-style: italic; line-height: 1.6; font-size: 0.92rem; border-left: 3px solid var(--color-primary-light); }
+    .detail-meta { font-size: 0.78rem; color: var(--color-text-muted); margin-top: 4px; }
+    .detail-stars { color: var(--color-star); font-size: 1.1rem; letter-spacing: 2px; }
+    .detail-actions-section { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border); }
+
+    /* ===== SORT TOGGLE ===== */
+    .sort-buttons { display: flex; gap: 6px; }
+    .sort-btn { padding: 6px 12px; border: 1.5px solid var(--color-border); border-radius: 20px; background: var(--color-white); font-size: 0.78rem; cursor: pointer; transition: all var(--transition); font-family: inherit; }
+    .sort-btn:hover { border-color: var(--color-primary); }
+    .sort-btn.active { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+
+    @media (max-width: 768px) {
+      .admin-table { font-size: 0.78rem; }
+      .admin-table th, .admin-table td { padding: 8px 8px; }
+      .admin-actions { flex-direction: column; }
+      .admin-actions .btn-sm { width: 100%; }
+      .workflow-steps { flex-direction: column; gap: 8px; }
+      .workflow-arrow { transform: rotate(90deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/" class="header__logo" style="text-decoration: none;">⭐ Admin Panel</a>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <span id="activeFilterLabel" style="font-size:0.82rem; color: var(--color-text-muted);"></span>
+        <a href="/" class="btn btn--outline" style="text-decoration: none; font-size:0.85rem;">View Carousel</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="admin-section">
+    <div class="container">
+      <!-- ===== HEADER ===== -->
+      <div class="admin-header">
+        <h2>📋 Testimonial Moderation</h2>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn--primary" id="refreshBtn">🔄 Refresh</button>
+          <button class="btn btn--success" id="seedBtn">🌱 Seed Data</button>
+          <button class="btn btn--danger" id="clearBtn">🗑️ Clear All</button>
+        </div>
+      </div>
+
+      <!-- ===== STATUS WORKFLOW EXPLANATION ===== -->
+      <div class="workflow-section">
+        <h3>🔁 Moderation Workflow</h3>
+        <div class="workflow-steps">
+          <div class="workflow-step">
+            <div class="step-badge pending">1</div>
+            <div>
+              <div class="step-label">Pending</div>
+              <div class="step-desc">New submission — awaiting review</div>
+            </div>
+          </div>
+          <span class="workflow-arrow">→</span>
+          <div class="workflow-step">
+            <div class="step-badge approved">2</div>
+            <div>
+              <div class="step-label" style="color:#16a34a;">Approved</div>
+              <div class="step-desc">Visible in carousel, public API</div>
+            </div>
+          </div>
+          <span class="workflow-arrow">→</span>
+          <div class="workflow-step">
+            <div class="step-badge rejected">✕</div>
+            <div>
+              <div class="step-label" style="color:#dc2626;">Rejected</div>
+              <div class="step-desc">Hidden from public view</div>
+            </div>
+          </div>
+          <span class="workflow-arrow" style="color:var(--color-primary);">↩</span>
+          <div class="workflow-step">
+            <div class="step-badge" style="background:var(--color-primary);">↺</div>
+            <div>
+              <div class="step-label" style="color:var(--color-primary);">Re-submit</div>
+              <div class="step-desc">Move back to Pending</div>
+            </div>
+          </div>
+        </div>
+        <p style="margin-top:12px; font-size:0.82rem; color: var(--color-text-muted); text-align:center;">
+          <strong>Pending</strong> → Click <strong>"Approve"</strong> to show in carousel &nbsp;|&nbsp; 
+          Click <strong>"Reject"</strong> to hide &nbsp;|&nbsp; 
+          Use <strong>"↩ Pending"</strong> to re-queue for review
+        </p>
+      </div>
+
+      <!-- ===== STATS ===== -->
+      <div class="admin-stats" id="adminStats">
+        <div class="admin-stat-card" data-filter="all">
+          <span class="number" id="statTotal">0</span>
+          <span class="label">Total Reviews</span>
+          <span class="sub">Click to show all</span>
+        </div>
+        <div class="admin-stat-card pending" data-filter="Pending">
+          <span class="number" id="statPending">0</span>
+          <span class="label">⏳ Pending Review</span>
+          <span class="sub">Awaiting moderation</span>
+        </div>
+        <div class="admin-stat-card approved" data-filter="Approved">
+          <span class="number" id="statApproved">0</span>
+          <span class="label">✅ Approved</span>
+          <span class="sub">Visible on carousel</span>
+        </div>
+        <div class="admin-stat-card rejected" data-filter="Rejected">
+          <span class="number" id="statRejected">0</span>
+          <span class="label">❌ Rejected</span>
+          <span class="sub">Hidden from public</span>
+        </div>
+      </div>
+
+      <!-- ===== FILTERS ===== -->
+      <div class="admin-filters">
+        <select id="statusFilter">
+          <option value="">All Statuses</option>
+          <option value="Pending">⏳ Pending</option>
+          <option value="Approved">✅ Approved</option>
+          <option value="Rejected">❌ Rejected</option>
+        </select>
+        <input type="text" id="searchInput" placeholder="Search name, email, or review..." style="min-width:200px;" />
+        <div class="sort-buttons">
+          <button class="sort-btn active" data-sort="newest">Newest</button>
+          <button class="sort-btn" data-sort="oldest">Oldest</button>
+          <button class="sort-btn" data-sort="highest">Highest ★</button>
+          <button class="sort-btn" data-sort="lowest">Lowest ★</button>
+        </div>
+      </div>
+
+      <!-- ===== TABLE ===== -->
+      <div style="overflow-x: auto;">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:28px;">#</th>
+              <th>Person Details</th>
+              <th>Rating</th>
+              <th>Review</th>
+              <th>Status</th>
+              <th>Featured</th>
+              <th style="width:200px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody">
+            <tr><td colspan="7" class="empty-admin"><span class="icon">📋</span>Loading testimonials...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ===== PAGINATION ===== -->
+      <div class="admin-pagination" id="adminPagination">
+        <button class="btn btn-sm btn--outline" id="prevPageBtn">← Prev</button>
+        <span id="pageInfo">Page 1 of 1</span>
+        <button class="btn btn-sm btn--outline" id="nextPageBtn">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DETAIL MODAL ===== -->
+  <div class="detail-modal-overlay" id="detailModalOverlay">
+    <div class="detail-modal">
+      <div class="detail-modal-header">
+        <h2 id="detailModalTitle">Reviewer Details</h2>
+        <button class="detail-modal-close" id="detailModalClose">&times;</button>
+      </div>
+      <div class="detail-modal-body" id="detailModalBody">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ===== CONFIG ===== */
+    const API_BASE = 'http://localhost:5000/api/testimonials';
+    let currentPage = 1;
+    let currentStatus = '';
+    let totalPages = 1;
+    let currentSort = 'newest';
+    let allTestimonialsCache = [];
+
+    /* ===== UTILITY ===== */
+    const toast = document.getElementById('toast');
+    function showToast(msg, isError = false) {
+      toast.textContent = msg;
+      toast.className = 'toast' + (isError ? ' error' : '') + ' show';
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      const d = document.createElement('div');
+      d.textContent = text;
+      return d.innerHTML;
+    }
+
+    function getInitials(name) {
+      return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0,2);
+    }
+
+    function formatDate(iso) {
+      return new Date(iso).toLocaleString(undefined, {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    }
+
+    function renderStars(rating) {
+      return '★'.repeat(rating) + '☆'.repeat(5 - rating);
+    }
+
+    /* ===== LOAD STATS ===== */
+    async function loadStats() {
+      try {
+        const [totalR, pendingR, approvedR, rejectedR] = await Promise.all([
+          fetch(`${API_BASE}/admin?limit=1`).then(r => r.json()),
+          fetch(`${API_BASE}/admin?status=Pending&limit=1`).then(r => r.json()),
+          fetch(`${API_BASE}/admin?status=Approved&limit=1`).then(r => r.json()),
+          fetch(`${API_BASE}/admin?status=Rejected&limit=1`).then(r => r.json())
+        ]);
+        document.getElementById('statTotal').textContent = totalR.total || 0;
+        document.getElementById('statPending').textContent = pendingR.total || 0;
+        document.getElementById('statApproved').textContent = approvedR.total || 0;
+        document.getElementById('statRejected').textContent = rejectedR.total || 0;
+      } catch (e) { console.error('Stats error:', e); }
+    }
+
+    /* ===== LOAD TESTIMONIALS ===== */
+    async function loadTestimonials() {
+      const tbody = document.getElementById('adminTableBody');
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-admin"><span class="icon">⏳</span>Loading...</td></tr>';
+
+      try {
+        let url = `${API_BASE}/admin?page=${currentPage}&limit=10`;
+        if (currentStatus) url += `&status=${currentStatus}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!data.success) throw new Error(data.message);
+
+        totalPages = data.totalPages || 1;
+        document.getElementById('pageInfo').textContent = `Page ${data.page} of ${totalPages}`;
+        document.getElementById('prevPageBtn').disabled = data.page <= 1;
+        document.getElementById('nextPageBtn').disabled = data.page >= totalPages;
+
+        // Cache for sorting
+        allTestimonialsCache = data.data || [];
+
+        // Apply client-side sort
+        let sorted = [...allTestimonialsCache];
+        if (currentSort === 'newest') sorted.sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+        else if (currentSort === 'oldest') sorted.sort((a,b) => new Date(a.created_at) - new Date(b.created_at));
+        else if (currentSort === 'highest') sorted.sort((a,b) => b.rating - a.rating || new Date(b.created_at) - new Date(a.created_at));
+        else if (currentSort === 'lowest') sorted.sort((a,b) => a.rating - b.rating || new Date(b.created_at) - new Date(a.created_at));
+
+        if (sorted.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" class="empty-admin"><span class="icon">📋</span>No testimonials found. Click "🌱 Seed Data" to add samples.</td></tr>';
+          return;
+        }
+
+        // Update active filter label
+        document.getElementById('activeFilterLabel').textContent = 
+          currentStatus ? `Showing: ${currentStatus}` : 'Showing: All';
+
+        tbody.innerHTML = '';
+        sorted.forEach((t, i) => {
+          const stars = renderStars(t.rating);
+          const initials = getInitials(t.customer_name);
+          const featuredBadge = t.featured ? '⭐' : '—';
+
+          const actionsHtml = `
+            <button class="btn btn-sm btn--info" onclick="openDetailModal('${t._id}')">👁️ View</button>
+            ${t.status !== 'Approved' ? `<button class="btn btn-sm btn--success" onclick="updateStatus('${t._id}','Approved')">✓ Approve</button>` : ''}
+            ${t.status !== 'Rejected' ? `<button class="btn btn-sm btn--warning" onclick="updateStatus('${t._id}','Rejected')">✕ Reject</button>` : ''}
+            ${t.status !== 'Pending' ? `<button class="btn btn-sm btn--outline" onclick="updateStatus('${t._id}','Pending')">↩ Pending</button>` : ''}
+            <button class="btn btn-sm ${t.featured ? 'btn--warning' : 'btn--outline'}" onclick="toggleFeatured('${t._id}', ${!t.featured})">${t.featured ? '★ Unfeature' : '☆ Feature'}</button>
+            <button class="btn btn-sm btn--danger" onclick="deleteTestimonial('${t._id}')">🗑️</button>
+          `;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td style="color:var(--color-text-muted); font-size:0.82rem;">${(currentPage - 1) * 10 + i + 1}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:10px;">
+                ${t.profile_image 
+                  ? `<img src="http://localhost:5000${t.profile_image}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--color-primary-light);" />`
+                  : `<div style="width:36px;height:36px;border-radius:50%;background:var(--color-primary-light);color:var(--color-primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;flex-shrink:0;">${initials}</div>`
+                }
+                <div>
+                  <strong style="font-size:0.9rem;">${escapeHtml(t.customer_name)}</strong>
+                  ${t.customer_role ? `<div style="font-size:0.75rem;color:var(--color-text-muted);">${escapeHtml(t.customer_role)}</div>` : ''}
+                  ${t.email ? `<div style="font-size:0.72rem;color:var(--color-primary);">${escapeHtml(t.email)}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            <td class="star-rating-admin">${stars}</td>
+            <td class="review-text-cell" title="Click to view full review" onclick="openDetailModal('${t._id}')">${escapeHtml(t.review_text)}</td>
+            <td><span class="status-badge ${t.status}">${t.status}</span></td>
+            <td>${featuredBadge}</td>
+            <td><div class="admin-actions">${actionsHtml}</div></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-admin"><span class="icon">⚠️</span>Error: ${e.message}</td></tr>`;
+      }
+    }
+
+    /* ===== DETAIL MODAL ===== */
+    async function openDetailModal(id) {
+      const overlay = document.getElementById('detailModalOverlay');
+      const body = document.getElementById('detailModalBody');
+      body.innerHTML = '<div style="text-align:center;padding:40px;">Loading details...</div>';
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      try {
+        // Fetch all admin data to find full record with email
+        const res = await fetch(`${API_BASE}/admin?limit=100`);
+        const data = await res.json();
+        const t = data.data.find(item => item._id === id);
+        if (!t) { body.innerHTML = '<div style="text-align:center;padding:40px;">Testimonial not found.</div>'; return; }
+
+        const stars = renderStars(t.rating);
+        const initials = getInitials(t.customer_name);
+        const avatarHtml = t.profile_image
+          ? `<img src="http://localhost:5000${t.profile_image}" alt="${escapeHtml(t.customer_name)}" class="detail-avatar" />`
+          : `<div class="detail-avatar-placeholder">${initials}</div>`;
+
+        body.innerHTML = `
+          <div class="detail-grid">
+            <!-- LEFT: Person Details -->
+            <div class="detail-section">
+              <h3>👤 Person Details</h3>
+              <div style="display:flex; align-items:center; gap:16px; margin-bottom:16px;">
+                ${avatarHtml}
+                <div>
+                  <div style="font-weight:600;font-size:1.05rem;">${escapeHtml(t.customer_name)}</div>
+                  ${t.customer_role ? `<div style="font-size:0.85rem;color:var(--color-text-muted);">${escapeHtml(t.customer_role)}</div>` : ''}
+                  <div style="font-size:0.82rem; color:var(--color-text-muted); margin-top:2px;">ID: ${t._id}</div>
+                </div>
+              </div>
+              <div class="detail-row">
+                <span class="label">Email</span>
+                <span class="value email">${t.email ? escapeHtml(t.email) : '<span style="color:var(--color-star-empty);">Not provided (private)</span>'}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Role</span>
+                <span class="value">${escapeHtml(t.customer_role) || '<span style="color:var(--color-star-empty);">Not provided</span>'}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Rating</span>
+                <span class="value"><span class="detail-stars">${stars}</span></span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Featured</span>
+                <span class="value">${t.featured ? '⭐ Yes — Highlighted in carousel' : '— Not featured'}</span>
+              </div>
+            </div>
+
+            <!-- RIGHT: Review & Status -->
+            <div class="detail-section">
+              <h3>📝 Review & Status</h3>
+              <div class="detail-row">
+                <span class="label">Status</span>
+                <span class="value"><span class="status-badge ${t.status}">${t.status}</span></span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Submitted</span>
+                <span class="value">${formatDate(t.created_at)}</span>
+              </div>
+              <div class="detail-row">
+                <span class="label">Updated</span>
+                <span class="value">${formatDate(t.updated_at)}</span>
+              </div>
+              <div style="margin-top:8px;">
+                <div style="font-size:0.82rem;font-weight:500;margin-bottom:4px;">Review Text:</div>
+                <div class="detail-review-box">${escapeHtml(t.review_text)}</div>
+                <div class="detail-meta">${t.review_text.length} characters</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIONS -->
+          <div class="detail-actions-section">
+            <span style="font-size:0.85rem; font-weight:500; margin-right:8px;">Moderate:</span>
+            ${t.status !== 'Approved' ? `<button class="btn btn-sm btn--success" onclick="quickAction('${t._id}','Approved')">✓ Approve</button>` : ''}
+            ${t.status !== 'Rejected' ? `<button class="btn btn-sm btn--warning" onclick="quickAction('${t._id}','Rejected')">✕ Reject</button>` : ''}
+            ${t.status !== 'Pending' ? `<button class="btn btn-sm btn--outline" onclick="quickAction('${t._id}','Pending')">↩ Move to Pending</button>` : ''}
+            <span style="margin-left:12px;"></span>
+            <button class="btn btn-sm ${t.featured ? 'btn--warning' : 'btn--outline'}" onclick="quickToggle('${t._id}', ${!t.featured})">${t.featured ? '★ Unfeature' : '☆ Feature'}</button>
+            <button class="btn btn-sm btn--danger" onclick="quickDelete('${t._id}')" style="margin-left:auto;">🗑️ Delete</button>
+          </div>
+        `;
+      } catch (e) {
+        body.innerHTML = `<div style="text-align:center;padding:40px;color:var(--color-error);">Error loading details: ${e.message}</div>`;
+      }
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModalOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Quick actions from modal
+    async function quickAction(id, status) {
+      try {
+        const res = await fetch(`${API_BASE}/${id}/status`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        const data = await res.json();
+        if (data.success) { showToast(`✓ Status → ${status}`); closeDetailModal(); loadTestimonials(); loadStats(); }
+        else showToast(data.message, true);
+      } catch (e) { showToast('Error', true); }
+    }
+    async function quickToggle(id, featured) {
+      try {
+        const res = await fetch(`${API_BASE}/${id}/status`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ featured })
+        });
+        const data = await res.json();
+        if (data.success) { showToast(featured ? '⭐ Featured' : 'Unfeatured'); openDetailModal(id); loadTestimonials(); loadStats(); }
+        else showToast(data.message, true);
+      } catch (e) { showToast('Error', true); }
+    }
+    async function quickDelete(id) {
+      if (!confirm('Delete this testimonial permanently?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) { showToast('🗑️ Deleted'); closeDetailModal(); loadTestimonials(); loadStats(); }
+        else showToast(data.message, true);
+      } catch (e) { showToast('Error', true); }
+    }
+
+    /* ===== TABLE ACTIONS ===== */
+    async function updateStatus(id, status) {
+      try {
+        const res = await fetch(`${API_BASE}/${id}/status`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status })
+        });
+        const data = await res.json();
+        if (data.success) { showToast(`Status updated to ${status}`); loadTestimonials(); loadStats(); }
+        else showToast(data.message, true);
+      } catch (e) { showToast('Error updating status', true); }
+    }
+
+    async function toggleFeatured(id, featured) {
+      try {
+        const res = await fetch(`${API_BASE}/${id}/status`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ featured })
+        });
+        const data = await res.json();
+        if (data.success) { showToast(featured ? '⭐ Featured' : 'Unfeatured'); loadTestimonials(); loadStats(); }
+        else showToast(data.message, true);
+      } catch (e) { showToast('Error updating featured', true); }
+    }
+
+    async function deleteTestimonial(id) {
+      if (!confirm('Delete this testimonial permanently?')) return;
+      try {
+        const res = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) { showToast('🗑️ Deleted'); loadTestimonials(); loadStats(); }
+        else showToast(data.message, true);
+      } catch (e) { showToast('Error deleting', true); }
+    }
+
+    /* ===== EVENTS ===== */
+
+    // Status filter
+    document.getElementById('statusFilter').addEventListener('change', (e) => {
+      currentStatus = e.target.value;
+      currentPage = 1;
+      loadTestimonials();
+    });
+
+    // Stat cards as quick filters
+    document.querySelectorAll('.admin-stat-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const filter = card.dataset.filter || '';
+        document.getElementById('statusFilter').value = filter;
+        currentStatus = filter;
+        currentPage = 1;
+        loadTestimonials();
+        // Highlight active card
+        document.querySelectorAll('.admin-stat-card').forEach(c => c.classList.remove('active'));
+        if (filter) card.classList.add('active');
+      });
+    });
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      document.querySelectorAll('#adminTableBody tr').forEach(tr => {
+        const text = tr.textContent.toLowerCase();
+        tr.style.display = text.includes(q) ? '' : 'none';
+      });
+    });
+
+    // Sorting
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentSort = btn.dataset.sort;
+        loadTestimonials();
+      });
+    });
+
+    // Pagination
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (currentPage > 1) { currentPage--; loadTestimonials(); }
+    });
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      if (currentPage < totalPages) { currentPage++; loadTestimonials(); }
+    });
+
+    // Refresh
+    document.getElementById('refreshBtn').addEventListener('click', () => { loadTestimonials(); loadStats(); });
+
+    // Seed
+    document.getElementById('seedBtn').addEventListener('click', async () => {
+      try {
+        const res = await fetch(`${API_BASE}/seed`, { method: 'POST' });
+        const data = await res.json();
+        showToast(data.message);
+        loadTestimonials(); loadStats();
+      } catch (e) { showToast('Seed failed', true); }
+    });
+
+    // Clear all
+    document.getElementById('clearBtn').addEventListener('click', async () => {
+      if (!confirm('⚠️ Delete ALL testimonials? This cannot be undone!')) return;
+      try {
+        const res = await fetch(`${API_BASE}/seed`, { method: 'DELETE' });
+        const data = await res.json();
+        showToast(data.message);
+        loadTestimonials(); loadStats();
+      } catch (e) { showToast('Clear failed', true); }
+    });
+
+    // Detail modal close
+    document.getElementById('detailModalClose').addEventListener('click', closeDetailModal);
+    document.getElementById('detailModalOverlay').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeDetailModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeDetailModal();
+    });
+
+    // Init
+    loadTestimonials();
+    loadStats();
+  </script>
+</body>
+</html>
